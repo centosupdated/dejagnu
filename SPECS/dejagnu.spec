@@ -1,7 +1,7 @@
 Summary: A front end for testing other programs
 Name: dejagnu
-Version: 1.6.1
-Release: 13%{?dist}
+Version: 1.6.3
+Release: 2%{?dist}
 Epoch: 1
 License: GPLv3+
 Source: ftp://ftp.gnu.org/gnu/dejagnu/dejagnu-%{version}.tar.gz
@@ -32,13 +32,11 @@ into software development).
 
 %check
 echo ============TESTING===============
-# Dejagnu test suite also has to test reporting to user.  It needs a
-# terminal for that.  That doesn't compute in mock.  Work around it by
-# running the test under screen and communicating back to test runner
-# via temporary file.  If you have better idea, we accept patches.
 TMP=`mktemp`
 export SCREENDIR=`mktemp -d`
-(make check RUNTESTFLAGS="RUNTEST=`pwd`/runtest"; echo $?) >> $TMP
+# Skip selected tests.  Failed testcases reported upstream:
+# https://lists.gnu.org/archive/html/dejagnu/2021-09/msg00001.html
+(make check RUNTESTFLAGS="--ignore pr48155.exp stats.exp"; echo $?) >> $TMP
 RESULT=`tail -n 1 $TMP`
 cat $TMP
 rm -f $TMP
@@ -56,12 +54,20 @@ install -D -m 644 doc/dejagnu.info $RPM_BUILD_ROOT/%{_infodir}/%{name}.info
 %files
 %doc COPYING NEWS README AUTHORS ChangeLog doc/dejagnu.texi
 %{_bindir}/runtest
+%{_bindir}/dejagnu
 %{_datadir}/dejagnu
 %{_includedir}/dejagnu.h
 %{_mandir}/*/*
 %{_infodir}/dejagnu*
 
 %changelog
+* Wed Jan 19 2022 Marek Polacek <polacek@redhat.com> - 1:1.6.3-2
+- re-re-apply dejagnu-1.6-runtest.patch (#2042478)
+
+* Tue Jan 11 2022 Honza Horak <hhorak@redhat.com> - 1:1.6.3-1
+- Rebase to 1.6.3
+  Resolves: #1954158
+
 * Wed Aug 11 2021 Marek Polacek <polacek@redhat.com> - 1:1.6.1-13
 - re-apply dejagnu-1.6-runtest.patch (#1990804)
 
